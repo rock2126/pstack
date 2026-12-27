@@ -1,6 +1,11 @@
-name: Validate plugins
+name: Validate pstack
+
+permissions:
+  contents: read
 
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - ".cursor-plugin/marketplace.json"
@@ -25,7 +30,7 @@ jobs:
           node-version: ">=24.22 <25"
 
       - name: Install dependencies
-        run: npm install --no-save ajv ajv-formats fast-check@4.5.3
+        run: npm install --ignore-scripts --no-save ajv ajv-formats fast-check@4.5.3
 
       - name: Validate plugin definitions
         run: node scripts/validate-plugins.mjs

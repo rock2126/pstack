@@ -47,9 +47,9 @@ Installing changes nothing until the user invokes a skill. Only `/setup-pstack` 
 
 If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `/setup-pstack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/poteto-mode` for work that needs rigor.
 
-This checkout supports Cursor, Claude Code, Codex, and Google Antigravity. For Antigravity, follow the [installation instructions](../../docs/harness/antigravity.md). In Claude Code, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. The [Claude Code adapter](https://github.com/cursor/plugins/blob/main/pstack/docs/harness/claude-code.md) maps the Cursor names.
+This checkout supports Cursor, Claude Code, Codex, and Google Antigravity. For Antigravity, follow the [installation instructions](../../docs/harness/antigravity.md). In Claude Code, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. The [Claude Code adapter](https://github.com/rock2126/pstack/blob/main/pstack/docs/harness/claude-code.md) maps the Cursor names.
 
-In Codex, select the installed pstack skill or use `$pstack:name`, such as `$pstack:poteto-mode`. Read the [Codex adapter](https://github.com/cursor/plugins/blob/main/pstack/docs/harness/codex.md) for tools, model choices, and history. Start each new task with the skill. Cursor Custom Modes and `/loop` do not apply in Codex.
+In Codex, select the installed pstack skill or use `$pstack:name`, such as `$pstack:poteto-mode`. Read the [Codex adapter](https://github.com/rock2126/pstack/blob/main/pstack/docs/harness/codex.md) for tools, model choices, and history. Start each new task with the skill. Cursor Custom Modes and `/loop` do not apply in Codex.
 
 For a step that needs a Cursor-only feature, follow the host adapter's skip rule and report the missing check. Other tools can read the Agent Skills files, but need their own mappings for tools and subagents.
 

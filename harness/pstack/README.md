@@ -6,4 +6,4 @@ Cursor uses `pstack/` directly. Claude Code installs `claude-code/`, Google Anti
 
 Codex's `agents/openai.yaml` files are generated from each skill's `disable-model-invocation` flag. In `codex/agents/`, `*.md` files are prompt references and `*.toml` files are Codex custom agent definitions. Codex plugins cannot bundle agents. Copy the TOML files into `~/.codex/agents/` or `.codex/agents/`.
 
-Antigravity also bundles `pstack/assets/logo.png`. After editing those sources, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result.
+Claude Code uses the source logo as its plugin icon. Antigravity also bundles `pstack/assets/logo.png`. After editing those sources, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result.

@@ -16,7 +16,7 @@ const HARNESSES = [
 ];
 const GUIDE = "docs/guide";
 const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
-const GITHUB = "https://github.com/cursor/plugins";
+const GITHUB = "https://github.com/rock2126/pstack";
 const LINK = /\]\(([^)\s]+)\)/g;
 const README = `# pstack harness tree
 
@@ -26,7 +26,7 @@ Cursor uses \`pstack/\` directly. Claude Code installs \`claude-code/\`, Google 
 
 Codex's \`agents/openai.yaml\` files are generated from each skill's \`disable-model-invocation\` flag. In \`codex/agents/\`, \`*.md\` files are prompt references and \`*.toml\` files are Codex custom agent definitions. Codex plugins cannot bundle agents. Copy the TOML files into \`~/.codex/agents/\` or \`.codex/agents/\`.
 
-Antigravity also bundles \`pstack/assets/logo.png\`. After editing those sources, run \`${COMMAND}\` from the repository root and commit the result.
+Claude Code uses the source logo as its plugin icon. Antigravity also bundles \`pstack/assets/logo.png\`. After editing those sources, run \`${COMMAND}\` from the repository root and commit the result.
 `;
 
 const TERMS = [
@@ -248,6 +248,7 @@ function render(harness) {
     adaptAntigravityAgents(files, harness.adapter);
   } else {
     files.set(".claude-plugin/plugin.json", file(join(PSTACK, "plugin.json")));
+    files.set(".claude-plugin/icon.png", file(join(PSTACK, "assets/logo.png")));
   }
   for (const [path, entry] of files) {
     if (!path.endsWith(".md")) continue;

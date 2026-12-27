@@ -50,7 +50,7 @@ test("generates both installable trees without changing source skills", (t) => {
     assert.equal(JSON.parse(f.read(`${prefix}/plugin.json`)).version, "1.0.0");
     assert.match(f.read(`${prefix}/skills/manual/SKILL.md`), new RegExp(`docs/harness/${host}\\.md`));
     assert.equal(f.read(`${prefix}/agents/comment-sicko.md`), f.read("pstack/agents/comment-sicko.md"));
-    assert.match(f.read(`${prefix}/README.md`), /https:\/\/github\.com\/cursor\/plugins\/blob\/main\/pstack\/assets\/banner.txt/);
+    assert.match(f.read(`${prefix}/README.md`), /https:\/\/github\.com\/rock2126\/pstack\/blob\/main\/pstack\/assets\/banner.txt/);
   }
   const manifest = JSON.parse(f.read("harness/pstack/codex/.codex-plugin/plugin.json"));
   assert.equal(manifest.name, "pstack");

@@ -176,6 +176,17 @@ for (const [pluginDir, name] of sources) {
   }
 }
 
+// This distribution contains exactly one plugin per marketplace.
+for (const [path, catalog] of [
+  [marketplacePath, marketplace],
+  [claudeMarketplacePath, claudeMarketplace],
+  [codexMarketplacePath, codexMarketplace],
+]) {
+  if (catalog.name !== "rock2126-pstack" || catalog.plugins?.length !== 1 || catalog.plugins[0].name !== "pstack") {
+    fail(`${path}: expected rock2126-pstack with only pstack`);
+  }
+}
+
 // 3. Report results
 if (errors > 0) {
   console.error(`\nValidation failed with ${errors} error(s).`);

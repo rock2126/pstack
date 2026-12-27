@@ -234,8 +234,11 @@ test("independent inventory rejects a self-consistent generator that loses a pla
   for (const path of [".cursor-plugin", ".claude-plugin", ".agents/plugins"]) {
     const file = join(dir, path, "marketplace.json");
     const before = readFileSync(file, "utf8");
-    const { plugins } = JSON.parse(before);
-    writeFileSync(file, JSON.stringify({ plugins: plugins.filter((p) => p.name !== "pstack") }));
+    const catalog = JSON.parse(before);
+    const { plugins } = catalog;
+    writeFileSync(file, JSON.stringify({ ...catalog, plugins: plugins.filter((p) => p.name !== "pstack") }));
+    check(/expected exactly one pstack registration/);
+    writeFileSync(file, JSON.stringify({ ...catalog, plugins: [...plugins, { name: "extra" }] }));
     check(/expected exactly one pstack registration/);
     writeFileSync(file, before);
   }

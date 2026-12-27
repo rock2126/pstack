@@ -4,7 +4,7 @@ In this page you install the plugin, pick which models pstack uses, and run your
 
 ## Install the plugin
 
-In a Cursor chat, run:
+From this checkout, run `agent --plugin-dir "$PWD/pstack"` in Cursor CLI. For the original Cursor marketplace release, run in chat:
 
 ```text
 /add-plugin pstack
@@ -12,18 +12,18 @@ In a Cursor chat, run:
 
 Cursor confirms the plugin is installed.
 
-In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
+In Claude Code, run `/plugin marketplace add rock2126/pstack`, then `/plugin install pstack@rock2126-pstack`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
 
 For Codex, run these commands from the root of this checkout:
 
 ```sh
 codex plugin marketplace add "$PWD"
-codex plugin add pstack@cursor-plugins
+codex plugin add pstack@rock2126-pstack
 ```
 
 Start a new Codex chat and run `$pstack:setup-pstack`. Then start a task with `$pstack:poteto-mode` and your goal. Codex reads model choices from `$CODEX_HOME/pstack-models.md`, which defaults to `~/.codex/pstack-models.md`.
 
-The rest of this guide uses Cursor command names and paths. In Codex, use `$pstack:name` and the paths in the [Codex adapter](https://github.com/cursor/plugins/blob/main/pstack/docs/harness/codex.md). Unconfigured roles inherit the chat's model and effort. A budget change does not override inherited choices. Setup offers only models and effort levels the host supports.
+The rest of this guide uses Cursor command names and paths. In Codex, use `$pstack:name` and the paths in the [Codex adapter](https://github.com/rock2126/pstack/blob/main/pstack/docs/harness/codex.md). Unconfigured roles inherit the chat's model and effort. A budget change does not override inherited choices. Setup offers only models and effort levels the host supports.
 
 ## Pick your models
 

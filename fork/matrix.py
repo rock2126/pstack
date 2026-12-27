@@ -43,9 +43,11 @@ registrations = {
 }
 for directory, expected in registrations.items():
     path = Path(directory) / 'marketplace.json'
-    entries = json.loads(path.read_text())['plugins']
+    catalog = json.loads(path.read_text())
+    assert catalog['name'] == 'rock2126-pstack', path
+    entries = catalog['plugins']
     sources = [entry['source'] for entry in entries if entry.get('name') == 'pstack']
-    assert sources == [expected], f'{path}: expected exactly one pstack registration at {expected}'
+    assert len(entries) == 1 and sources == [expected], f'{path}: expected exactly one pstack registration at {expected}'
 
 native = {'pstack': '.cursor-plugin', 'claude-code': '.claude-plugin', 'codex': '.codex-plugin'}
 for tree in trees:

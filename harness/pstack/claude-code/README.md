@@ -14,6 +14,8 @@ fork it. improve it. make it yours. PRs are welcome!
 
 ## install
 
+from the root of this checkout, run `agent --plugin-dir "$PWD/pstack"` for Cursor CLI. for the original Cursor marketplace release, use the following command.
+
 ```bash
 /add-plugin pstack
 ```
@@ -21,11 +23,11 @@ fork it. improve it. make it yours. PRs are welcome!
 in claude code:
 
 ```bash
-/plugin marketplace add cursor/plugins
-/plugin install pstack@cursor-plugins
+/plugin marketplace add rock2126/pstack
+/plugin install pstack@rock2126-pstack
 ```
 
-claude code leaves auto-update off for third-party marketplaces, so pstack stays on the version you installed. to turn it on, run `/plugin`, open the **marketplaces** tab, select `cursor-plugins`, and choose **enable auto-update**. to update once by hand, run `claude plugin update pstack@cursor-plugins`.
+claude code leaves auto-update off for third-party marketplaces, so pstack stays on the version you installed. to turn it on, run `/plugin`, open the **marketplaces** tab, select `rock2126-pstack`, and choose **enable auto-update**. to update once by hand, run `claude plugin update pstack@rock2126-pstack`.
 
 claude code prefixes plugin commands and agents, so `/poteto-mode` is `/pstack:poteto-mode`. the [claude code adapter](./docs/harness/claude-code.md) maps every other cursor name. in claude code, `/pstack:setup-pstack` writes your model choices to `~/.claude/rules/pstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note.
 
@@ -35,20 +37,20 @@ in google antigravity cli, from a checkout of this repository:
 agy plugin install ./harness/pstack/antigravity
 ```
 
-for the antigravity app, copy that entire generated directory to your workspace's `.agents/plugins/pstack`. the [antigravity adapter](https://github.com/cursor/plugins/blob/main/pstack/docs/harness/antigravity.md) maps tools, agents, rules, and model tiers. `/setup-pstack` configures workspace model choices in `.agents/rules/pstack-models.md`. workflows that need subagents require a surface that exposes them.
+for the antigravity app, copy that entire generated directory to your workspace's `.agents/plugins/pstack`. the [antigravity adapter](https://github.com/rock2126/pstack/blob/main/pstack/docs/harness/antigravity.md) maps tools, agents, rules, and model tiers. `/setup-pstack` configures workspace model choices in `.agents/rules/pstack-models.md`. workflows that need subagents require a surface that exposes them.
 
 in codex, from the root of this checkout:
 
 ```bash
 codex plugin marketplace add "$PWD"
-codex plugin add pstack@cursor-plugins
+codex plugin add pstack@rock2126-pstack
 ```
 
-start a new chat and select pstack's `setup-pstack` skill, then `poteto-mode`, from the skill picker. in the cli, use `$pstack:setup-pstack` and `$pstack:poteto-mode`. the [codex adapter](https://github.com/cursor/plugins/blob/main/pstack/docs/harness/codex.md) maps tools, subagents, model choices, project skills, and session history. model preferences live in `$CODEX_HOME/pstack-models.md` (default `~/.codex/pstack-models.md`) and are read when a workflow selects models. unconfigured roles inherit the session's model. most skills remain explicit-only; `poteto-mode` reads the sibling skills it needs by their installed paths.
+start a new chat and select pstack's `setup-pstack` skill, then `poteto-mode`, from the skill picker. in the cli, use `$pstack:setup-pstack` and `$pstack:poteto-mode`. the [codex adapter](https://github.com/rock2126/pstack/blob/main/pstack/docs/harness/codex.md) maps tools, subagents, model choices, project skills, and session history. model preferences live in `$CODEX_HOME/pstack-models.md` (default `~/.codex/pstack-models.md`) and are read when a workflow selects models. unconfigured roles inherit the session's model. most skills remain explicit-only; `poteto-mode` reads the sibling skills it needs by their installed paths.
 
 codex uses independent subagents when available. a required review stays unverified when delegation is unavailable, and model diversity is reported separately from independence. cursor automations and cloud-agent dashboards are cursor-only. the plugin installs no lifecycle hooks or persistent mode. invoke `poteto-mode` for each new task. compressed history requires node 24.22 or a later 24.x release, or node 26.10 or newer.
 
-claude code, antigravity and codex install generated copies of pstack, including this readme and the guide, from [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) at the repository root. after you change pstack, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result. ci fails while a generated copy is out of date. codex invocation metadata is generated from the existing skill flags, so new skills keep their intended invocation policy.
+claude code, antigravity and codex install generated copies of pstack, including this readme and the guide, from [`harness/pstack/`](https://github.com/rock2126/pstack/tree/main/harness/pstack) at the repository root. after you change pstack, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result. ci fails while a generated copy is out of date. codex invocation metadata is generated from the existing skill flags, so new skills keep their intended invocation policy.
 
 ## get started
 
@@ -303,9 +305,9 @@ when a default changes, a rule written before the change still pins the old defa
 
 ## automations
 
-pstack also ships a dormant [benny automation pack](https://github.com/cursor/plugins/tree/main/pstack/automations/benny). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
+pstack also ships a dormant [benny automation pack](https://github.com/rock2126/pstack/tree/main/pstack/automations/benny). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
 
-to set it up, point cursor at [`FOR_AGENTS.md`](https://github.com/cursor/plugins/blob/main/pstack/automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables pstack there for shared skills, and keeps user configuration outside the copied pack. benny runs on cursor automations, so it is cursor-only.
+to set it up, point cursor at [`FOR_AGENTS.md`](https://github.com/rock2126/pstack/blob/main/pstack/automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables pstack there for shared skills, and keeps user configuration outside the copied pack. benny runs on cursor automations, so it is cursor-only.
 
 ## license
 

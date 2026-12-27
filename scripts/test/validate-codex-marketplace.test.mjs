@@ -19,7 +19,10 @@ function fixture(t) {
   cpSync(join(repository, "schemas"), join(root, "schemas"), { recursive: true });
   symlinkSync(join(repository, "node_modules"), join(root, "node_modules"), "junction");
   const cursor = JSON.parse(readFileSync(join(repository, ".cursor-plugin/marketplace.json"), "utf8"));
-  write(".cursor-plugin/marketplace.json", { ...cursor, plugins: [] });
+  write(".cursor-plugin/marketplace.json", cursor);
+  cpSync(join(repository, "pstack/.cursor-plugin"), join(root, "pstack/.cursor-plugin"), { recursive: true });
+  write(".claude-plugin/marketplace.json", { name: "rock2126-pstack", plugins: [{ name: "pstack", source: "./plugin" }] });
+  write("plugin/.claude-plugin/plugin.json", { name: "pstack", version: "1.0.0" });
   const manifest = { name: "pstack", version: "1.0.0" };
   write("plugin/plugin.json", manifest);
   write("plugin/.codex-plugin/plugin.json", manifest);
@@ -27,7 +30,7 @@ function fixture(t) {
     name: "pstack", source: { source: "local", path: "./plugin" },
     policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" }, category: "Developer Tools",
   };
-  const catalog = (plugin) => write(".agents/plugins/marketplace.json", { name: "fixture", plugins: [plugin] });
+  const catalog = (plugin) => write(".agents/plugins/marketplace.json", { name: "rock2126-pstack", plugins: [plugin] });
   catalog(entry);
   const run = () => spawnSync(process.execPath, [join(root, "scripts/validate-plugins.mjs")], { encoding: "utf8" });
   return { write, catalog, entry, run };

@@ -11,7 +11,7 @@ expected = {'pstack:' + p.parent.name for p in Path('pstack/skills').glob('*/SKI
 with tempfile.TemporaryDirectory() as home:
     (Path(home) / ".codex").mkdir()
     env = dict(HOME=home, CODEX_HOME=home + '/.codex', PATH=os.environ['PATH'])
-    for args in [['marketplace', 'add', str(Path.cwd())], ['add', 'pstack@cursor-plugins'], ['list']]:
+    for args in [['marketplace', 'add', str(Path.cwd())], ['add', 'pstack@rock2126-pstack'], ['list']]:
         subprocess.run(['codex', 'plugin', *args], env=env, cwd=home, check=True)
     p = subprocess.Popen(['codex', 'app-server'], env=env, cwd=home,
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
