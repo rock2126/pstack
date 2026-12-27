@@ -27,7 +27,7 @@ def probe(folder, code):
                                      cwd=folder, env={}, text=True, timeout=5)
     return (*map(int, result.split()), (folder / 'result').read_text())
 
-for host in ['claude-code', 'codex', 'antigravity']:
+for host in ['codex', 'antigravity']:
     root = Path('harness/pstack') / host / 'skills'
     for skill in ['poteto-mode', 'swarm', 'interrogate', 'arena', 'architect', 'create-verification-skill']:
         assert (root / skill / 'SKILL.md').read_text().startswith('---')

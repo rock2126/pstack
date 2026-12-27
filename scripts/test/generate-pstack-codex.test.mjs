@@ -21,7 +21,7 @@ function fixture(t) {
     `---\nname: ${name}\ndescription: A fixture skill\ndisable-model-invocation: ${explicit}\n---\n\n# ${name}\n\nUse the Task tool.\n`);
   cpSync(join(repository, "scripts/generate-pstack-harness-trees.mjs"), join(root, "scripts/generate-pstack-harness-trees.mjs"), { recursive: true });
   cpSync(join(repository, "pstack/docs/harness"), join(root, "pstack/docs/harness"), { recursive: true });
-  write("pstack/plugin.json", JSON.stringify({ name: "pstack", version: "1.0.0" }));
+  write("pstack/metadata.json", JSON.stringify({ name: "pstack", version: "1.0.0" }));
   write("pstack/README.md", "# pstack\n\n[asset](./assets/banner.txt)\n");
   write("pstack/LICENSE", "fixture license\n");
   write("pstack/assets/logo.png", "fixture");
@@ -45,11 +45,11 @@ test("generates both installable trees without changing source skills", (t) => {
   succeeds(f.run());
   succeeds(f.run("--check"));
   assert.equal(f.read("pstack/skills/manual/SKILL.md"), before);
-  for (const host of ["claude-code", "codex"]) {
+  for (const host of ["antigravity", "codex"]) {
     const prefix = `harness/pstack/${host}`;
     assert.equal(JSON.parse(f.read(`${prefix}/plugin.json`)).version, "1.0.0");
     assert.match(f.read(`${prefix}/skills/manual/SKILL.md`), new RegExp(`docs/harness/${host}\\.md`));
-    assert.equal(f.read(`${prefix}/agents/comment-sicko.md`), f.read("pstack/agents/comment-sicko.md"));
+    if (host === "codex") assert.equal(f.read(`${prefix}/agents/comment-sicko.md`), f.read("pstack/agents/comment-sicko.md"));
     assert.match(f.read(`${prefix}/README.md`), /https:\/\/github\.com\/rock2126\/pstack\/blob\/main\/pstack\/assets\/banner.txt/);
   }
   const manifest = JSON.parse(f.read("harness/pstack/codex/.codex-plugin/plugin.json"));
@@ -61,16 +61,15 @@ test("generates both installable trees without changing source skills", (t) => {
   assert.equal(f.read("harness/pstack/codex/docs/harness/codex/sessions.mjs"), f.read("pstack/docs/harness/codex/sessions.mjs"));
 });
 
-test("the Codex compatibility manifest drops $schema while the copied manifests keep it", (t) => {
+test("the Codex compatibility manifest drops $schema while the portable copy keeps it", (t) => {
   const f = fixture(t);
   const $schema = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
-  f.write("pstack/plugin.json", JSON.stringify({ $schema, name: "pstack", version: "1.0.0" }));
+  f.write("pstack/metadata.json", JSON.stringify({ $schema, name: "pstack", version: "1.0.0" }));
   succeeds(f.run());
   assert.deepEqual(JSON.parse(f.read("harness/pstack/codex/.codex-plugin/plugin.json")),
     { name: "pstack", version: "1.0.0", skills: "./skills/" });
-  for (const path of ["codex/plugin.json", "claude-code/plugin.json", "claude-code/.claude-plugin/plugin.json"]) {
-    assert.equal(JSON.parse(f.read(`harness/pstack/${path}`)).$schema, $schema);
-  }
+  assert.equal(JSON.parse(f.read("harness/pstack/codex/plugin.json")).$schema, $schema);
+  assert.equal(JSON.parse(f.read("harness/pstack/antigravity/plugin.json")).$schema, undefined);
 });
 
 test("regeneration carries new skills, invocation changes and versions to both hosts", (t) => {
@@ -78,11 +77,11 @@ test("regeneration carries new skills, invocation changes and versions to both h
   succeeds(f.run());
   f.skill("new-skill", true);
   f.skill("manual", false);
-  f.write("pstack/plugin.json", JSON.stringify({ name: "pstack", version: "2.0.0" }));
+  f.write("pstack/metadata.json", JSON.stringify({ name: "pstack", version: "2.0.0" }));
   assert.equal(f.run("--check").status, 1);
   succeeds(f.run());
   succeeds(f.run("--check"));
-  for (const host of ["claude-code", "codex"]) {
+  for (const host of ["antigravity", "codex"]) {
     assert.equal(JSON.parse(f.read(`harness/pstack/${host}/plugin.json`)).version, "2.0.0");
     assert.match(f.read(`harness/pstack/${host}/skills/new-skill/SKILL.md`), /# new-skill/);
   }
@@ -92,7 +91,7 @@ test("regeneration carries new skills, invocation changes and versions to both h
 
 test("check rejects drift in either generated tree", (t) => {
   const f = fixture(t);
-  for (const host of ["claude-code", "codex"]) {
+  for (const host of ["antigravity", "codex"]) {
     succeeds(f.run());
     f.write(`harness/pstack/${host}/skills/manual/SKILL.md`, "stale\n");
     const result = f.run("--check");
@@ -120,7 +119,7 @@ test("generation refuses to overwrite authored invocation metadata", (t) => {
 test("only Codex gets custom agents and check detects stale definitions", (t) => {
   const f = fixture(t);
   succeeds(f.run());
-  assert.deepEqual(readdirSync(join(f.root, "harness/pstack/claude-code/agents")), ["comment-sicko.md"]);
+  assert.deepEqual(readdirSync(join(f.root, "harness/pstack/antigravity/agents")), ["comment-sicko.md"]);
   const path = "harness/pstack/codex/agents/comment-sicko.toml";
   const lines = f.read(path).trimEnd().split("\n");
   assert.equal(lines.length, 3);
@@ -157,5 +156,5 @@ test("long Codex entries request the complete installed file before CLI truncati
   const installed = f.read("harness/pstack/codex/" + path);
   assert.match(installed.slice(0, 500), /read the full installed SKILL.md/);
   assert.ok(installed.endsWith("Final routing rule\n"));
-  assert.doesNotMatch(f.read("harness/pstack/claude-code/" + path), /Codex can truncate/);
+  assert.doesNotMatch(f.read("harness/pstack/antigravity/" + path), /Codex can truncate/);
 });

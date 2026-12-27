@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -16,18 +16,14 @@ function fixture(t) {
     writeFileSync(join(root, path), JSON.stringify(value));
   };
   cpSync(join(repository, "scripts/validate-plugins.mjs"), join(root, "scripts/validate-plugins.mjs"), { recursive: true });
-  cpSync(join(repository, "schemas"), join(root, "schemas"), { recursive: true });
-  symlinkSync(join(repository, "node_modules"), join(root, "node_modules"), "junction");
-  const cursor = JSON.parse(readFileSync(join(repository, ".cursor-plugin/marketplace.json"), "utf8"));
-  write(".cursor-plugin/marketplace.json", cursor);
-  cpSync(join(repository, "pstack/.cursor-plugin"), join(root, "pstack/.cursor-plugin"), { recursive: true });
-  write(".claude-plugin/marketplace.json", { name: "rock2126-pstack", plugins: [{ name: "pstack", source: "./plugin" }] });
-  write("plugin/.claude-plugin/plugin.json", { name: "pstack", version: "1.0.0" });
-  const manifest = { name: "pstack", version: "1.0.0" };
-  write("plugin/plugin.json", manifest);
-  write("plugin/.codex-plugin/plugin.json", manifest);
+  const manifest = { name: "pstack", version: "1.0.0", description: "fixture" };
+  write("pstack/metadata.json", { ...manifest, license: "MIT", author: { name: "Example" } });
+  write("harness/pstack/codex/plugin.json", manifest);
+  write("harness/pstack/codex/.codex-plugin/plugin.json", { ...manifest, skills: "./skills/" });
+  write("harness/pstack/antigravity/plugin.json", { ...manifest, logo: "assets/logo.png" });
+  write("harness/pstack/antigravity/assets/logo.png", "fixture");
   const entry = {
-    name: "pstack", source: { source: "local", path: "./plugin" },
+    name: "pstack", source: { source: "local", path: "./harness/pstack/codex" },
     policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" }, category: "Developer Tools",
   };
   const catalog = (plugin) => write(".agents/plugins/marketplace.json", { name: "rock2126-pstack", plugins: [plugin] });
@@ -40,7 +36,7 @@ test("validates Codex entries and rejects compatibility manifest version drift",
   const f = fixture(t);
   const valid = f.run();
   assert.equal(valid.status, 0, valid.stderr);
-  f.write("plugin/.codex-plugin/plugin.json", { name: "pstack", version: "0.9.0" });
+  f.write("harness/pstack/codex/.codex-plugin/plugin.json", { name: "pstack", version: "0.9.0" });
   const drifted = f.run();
   assert.equal(drifted.status, 1);
   assert.match(drifted.stderr, /manifest versions differ/);

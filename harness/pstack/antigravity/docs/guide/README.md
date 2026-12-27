@@ -1,5 +1,7 @@
 # The pstack guide
 
+This edition targets Codex and Google Antigravity. Use `$pstack:poteto-mode` or `/pstack:poteto-mode` respectively for the short commands in this guide. The host adapters linked in the [setup guide](./01-setup.md) take precedence for model defaults, paths and tools. Upstream examples involving custom modes, cloud agents and automations describe capabilities that may be unavailable. Never schedule work or publish changes without authorization.
+
 pstack works best when you stop micromanaging the agent. You describe what you want and how you'll know it's done. `/poteto-mode` picks the playbook, runs the other skills as the steps need them, and shows you the evidence. This guide teaches that habit with realistic prompts.
 
 Here's what you'll learn:

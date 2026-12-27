@@ -4,15 +4,7 @@ In this page you install the plugin, pick which models pstack uses, and run your
 
 ## Install the plugin
 
-From this checkout, run `agent --plugin-dir "$PWD/pstack"` in Cursor CLI. For the original Cursor marketplace release, run in chat:
-
-```text
-/add-plugin pstack
-```
-
-Cursor confirms the plugin is installed.
-
-In Claude Code, run `/plugin marketplace add rock2126/pstack`, then `/plugin install pstack@rock2126-pstack`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
+For Google Antigravity, run `agy plugin install ./harness/pstack/antigravity` from the checkout root. Start with `/pstack:setup-pstack`. See the [Antigravity adapter](../harness/antigravity.md) for model tiers, paths and unavailable tools.
 
 For Codex, run these commands from the root of this checkout:
 

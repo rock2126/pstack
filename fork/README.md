@@ -19,6 +19,6 @@ python3 fork/matrix.py
 fork/verify
 ```
 
-The independent [matrix](MATRIX.md) checks the exact platform set, native manifests, single-plugin registrations, all source skills, principle routing, playbooks and agents. A changed source digest requires review. Check the changed tool mappings and policies before running `python3 fork/matrix.py --write`, inspect the diff and rerun verification.
+The independent [matrix](MATRIX.md) checks the exact platform set, native manifests, the single Codex registration and standalone Antigravity manifest, all source skills, principle routing, playbooks and agents. A changed source digest requires review. Check the changed tool mappings and policies before running `python3 fork/matrix.py --write`, inspect the diff and rerun verification.
 
 The Codex discovery test uses a temporary home and an inert local model endpoint. The parallel subprocess exercise in fixture.py is synthetic. Live agent behavior, model diversity, permissions and independent reviews need separate testing in an authorized client. Optional live statechart checks need TLC and Lean.

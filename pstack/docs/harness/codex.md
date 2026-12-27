@@ -106,9 +106,9 @@ Offer a model only if this session's detected inventory confirms the slug and su
 | Cursor | Codex |
 | --- | --- |
 | `.cursor/skills/`, `~/.cursor/skills/` | `.agents/skills/`, `~/.agents/skills/` for project and personal skills. |
-| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | Use the installed `<pstack>` path supplied by the skill catalog. The generated package has `plugin.json` and a `.codex-plugin/plugin.json` compatibility manifest. |
+| Installed plugin root | Use the installed `<pstack>` path supplied by the skill catalog. The generated package has `plugin.json` and a `.codex-plugin/plugin.json` compatibility manifest. |
 | `.cursor/rules/`, always-applied rules | Project or personal `AGENTS.md`. The separate model sheet above is the exception. |
-| `https://github.com/cursor/plugins/blob/main/pstack/<path>` | Read `<pstack>/<path>` when packaged. Give the public URL to the user when they need a link. |
+| `https://github.com/rock2126/pstack/blob/main/pstack/<path>` | Read `<pstack>/<path>` when packaged. Give the public URL to the user when they need a link. |
 | `~/.cursor/projects/<slug>/agent-transcripts/` | Use a history tool scoped to the requested chat when available. For local rollouts, use the helper below to select this workspace's sessions before reading their contents. |
 
 For compressed history, use Node 24.22 or a later 24.x release, or Node 26.10 or newer. Older decoders can silently accept truncated Zstd data. The helpers reject compressed files on those runtimes.

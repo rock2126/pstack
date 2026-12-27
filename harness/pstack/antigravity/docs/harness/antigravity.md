@@ -10,9 +10,9 @@ From the root of this checkout, run:
 agy plugin install ./harness/pstack/antigravity
 ```
 
-For a workspace installation in the Antigravity App, copy the **entire** generated `harness/pstack/antigravity` directory to `<workspace>/.agents/plugins/pstack`. Keep the skills, agents, guide, and adapter together so relative links survive installation. Update by replacing that installed copy with a newly generated tree. Do not install the Cursor source directory. See [Antigravity plugins](https://www.antigravity.google/docs/plugins/).
+For a workspace installation in the Antigravity App, copy the **entire** generated `harness/pstack/antigravity` directory to `<workspace>/.agents/plugins/pstack`. Keep the skills, agents, guide, and adapter together so relative links survive installation. Update by replacing that installed copy with a newly generated tree. Install only the generated package. See [Antigravity plugins](https://www.antigravity.google/docs/plugins/).
 
-The native manifest contains the source plugin's name, version, description, and logo path. It deliberately omits Cursor and Claude manifests. Generate all three harness trees with `node scripts/generate-pstack-harness-trees.mjs`; verify them with the same command plus `--check`.
+The native manifest contains the source plugin's name, version, description, and logo path. Generate both harness trees with `node scripts/generate-pstack-harness-trees.mjs`; verify them with the same command plus `--check`.
 
 Use `/pstack:swarm` where plugin commands are namespaced. The built-in `/swarm` does not verify this plugin. Confirm the loaded skill path before testing delegation.
 
@@ -64,12 +64,14 @@ Translate `.cursor/rules/*.mdc` to `.agents/rules/*.md` while preserving the rul
 | Cursor path or behavior | Antigravity mapping for pstack |
 | --- | --- |
 | `.cursor/skills/` | `.agents/skills/` for workspace skills. Keep bundled pstack skills under `<pstack>/skills/`. |
-| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | Use the installed Antigravity plugin location and its root `plugin.json`. Prefer the absolute path supplied by the parent; never search Cursor caches or choose an installation by a Cursor manifest version. |
+| Installed plugin root | Use the installed Antigravity plugin location and its root `plugin.json`. Prefer the absolute path supplied by the parent; never search Cursor caches or choose an installation by a Cursor manifest version. |
 | Always-applied rule | A Markdown rule with `trigger: always_on`, as above. |
 | A GitHub link to `pstack/README.md` or `pstack/docs/guide/` | Read the corresponding bundled file under `<pstack>` when it exists. |
 | `agent-transcripts`, `~/.cursor/projects/` | Use the current Antigravity conversation or explicitly supplied transcript. If no transcript is exposed, report the missing input; do not guess a private cache path or read another workspace's conversations. |
 
 Antigravity's documented skill fields are `name` and `description`. The generated tree retains source frontmatter, including `disable-model-invocation`, but does not promise Cursor's catalog-hiding behavior. For those skills the generator adds an explicit-invocation instruction in the body; this is a prompt-level restriction, not host enforcement. See [agent skills](https://www.antigravity.google/docs/skills/).
+
+If deslop or the original UI and CLI control tools are absent, review the diff directly and use available shell or browser tools. Report any missing evidence.
 
 ## Cursor-only features
 

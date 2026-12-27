@@ -1,35 +1,10 @@
 # pstack
 
-i'm [poteto](https://x.com/poteto). i'm not a president or ceo, but i've worked with millions of lines of code at Meta, Netflix, and Cursor. i'm also on the react core team where i help build and maintain react compiler.
+This distribution adapts [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack) for Codex and Google Antigravity. The [shared source](https://github.com/rock2126/pstack/tree/main/pstack) is build input. Install a generated package for your client.
 
-there's a growing sense that ai writes too much slop code. i agree. i don't want to ship like a team of twenty slop artists. throughput without quality is not a goal i aspire to. if you want to go fast, go deep first.
-
-**pstack is my answer.** these are the same skills i use every day to ship high quality code at Cursor. this turns cursor into a real engineering team. the goal is not to maximize loc, in fact it's the opposite. pstack helps you write less, but higher quality code.
-
-**pstack gives you fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can truly parallelize with confidence. start multiple agents up with `poteto-mode` and trust that they'll apply rigorous engineering principles to their work.
-
-**cursor gives you the best of all worlds.** every frontier model has its strengths and weaknesses. use any model with pstack. in fact, many of my skills use multi-model workflows to take advantage of each model's unique strengths.
-
-fork it. improve it. make it yours. PRs are welcome!
+Read the host adapter before applying the shared playbooks. Examples use short skill names. Use `$pstack:poteto-mode` in Codex and `/pstack:poteto-mode` in Antigravity where available. Source terminology for models, tools and paths follows the original project. Use native equivalents and state which steps your client cannot run.
 
 ## install
-
-from the root of this checkout, run `agent --plugin-dir "$PWD/pstack"` for Cursor CLI. for the original Cursor marketplace release, use the following command.
-
-```bash
-/add-plugin pstack
-```
-
-in claude code:
-
-```bash
-/plugin marketplace add rock2126/pstack
-/plugin install pstack@rock2126-pstack
-```
-
-claude code leaves auto-update off for third-party marketplaces, so pstack stays on the version you installed. to turn it on, run `/plugin`, open the **marketplaces** tab, select `rock2126-pstack`, and choose **enable auto-update**. to update once by hand, run `claude plugin update pstack@rock2126-pstack`.
-
-claude code prefixes plugin commands and agents, so `/poteto-mode` is `/pstack:poteto-mode`. the [claude code adapter](./docs/harness/claude-code.md) maps every other cursor name. in claude code, `/pstack:setup-pstack` writes your model choices to `~/.claude/rules/pstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note.
 
 in google antigravity cli, from a checkout of this repository:
 
@@ -50,7 +25,7 @@ start a new chat and select pstack's `setup-pstack` skill, then `poteto-mode`, f
 
 codex uses independent subagents when available. a required review stays unverified when delegation is unavailable, and model diversity is reported separately from independence. cursor automations and cloud-agent dashboards are cursor-only. the plugin installs no lifecycle hooks or persistent mode. invoke `poteto-mode` for each new task. compressed history requires node 24.22 or a later 24.x release, or node 26.10 or newer.
 
-claude code, antigravity and codex install generated copies of pstack, including this readme and the guide, from [`harness/pstack/`](https://github.com/rock2126/pstack/tree/main/harness/pstack) at the repository root. after you change pstack, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result. ci fails while a generated copy is out of date. codex invocation metadata is generated from the existing skill flags, so new skills keep their intended invocation policy.
+antigravity and codex install generated copies of pstack, including this readme and the guide, from [`harness/pstack/`](https://github.com/rock2126/pstack/tree/main/harness/pstack) at the repository root. after you change pstack, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result. ci fails while a generated copy is out of date. codex invocation metadata is generated from the existing skill flags, so new skills keep their intended invocation policy.
 
 ## get started
 
@@ -67,7 +42,7 @@ that's it. the other skills are situational, and the mode skill uses them for yo
 
 use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task. it reads your request, picks from a set of playbooks, and runs the other skills as the steps need them.
 
-pick `/poteto-mode` from the `/` menu before you type your task, so cursor attaches the skill to the message.
+use `$pstack:poteto-mode` in Codex or `/pstack:poteto-mode` in Antigravity. read the host adapter before following upstream command names.
 
 ### just use [`/poteto-mode`](./skills/poteto-mode/SKILL.md)
 
@@ -123,9 +98,7 @@ when invoked it:
 
 the full rules and playbooks live in [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md).
 
-to keep [`/poteto-mode`](./skills/poteto-mode/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. that makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which cursor offers in the agents window and the cli. it stays in context every turn until you exit the mode. plain enter attaches it to one message only.
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) works extremely well with cursor's `/loop` command. you can make cursor work for many hours without sacrificing rigor.
+Start each new task with poteto-mode. This package does not activate a persistent mode or a background schedule.
 
 ## skills
 
@@ -283,15 +256,9 @@ twenty-four short skills, one principle each. `poteto-mode` indexes them inline 
 
 a few things `poteto-mode` references but doesn't bundle:
 
-- `/deslop` and the `deslop` skill ship in the `cursor-team-kit` plugin.
-- `control-cli` (for CLIs and TUIs) and `control-ui` (for browser, Electron, web) ship in `cursor-team-kit` too.
-- `/create-skill` is a cursor built-in. cursor also ships a built-in `/autopilot` that watches a pr. inside `poteto-mode`, pr-status requests go to the [babysit playbook](./skills/poteto-mode/playbooks/babysit.md) instead.
-
-install `cursor-team-kit` alongside pstack if you want the full set.
-
-## why are there no planning skills?
-
-cursor already has a great plan mode which works great with pstack. but personally, i don't believe in planning. the best spec is code. if you do want to make a plan, [`/poteto-mode`](./skills/poteto-mode/SKILL.md) covers it, but it's not a default.
+- Use an installed cleanup tool or review the diff manually for unnecessary code.
+- Use native browser and terminal tools for verification. Report missing evidence if a tool is unavailable.
+- Skip unconfigured automation and cloud-only actions. For PR status checks, use the [babysit playbook](./skills/poteto-mode/playbooks/babysit.md) with a configured forge.
 
 ## make it yours
 
@@ -302,12 +269,6 @@ type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent trans
 models are configurable too. type [`/setup-pstack`](./skills/setup-pstack/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
 
 when a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. that run replaces the old defaults it recognizes and keeps any other role whose model differs from the default. to drop a pin it does not recognize, delete that role's line or the file first.
-
-## automations
-
-pstack also ships a dormant [benny automation pack](./automations/benny/). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
-
-to set it up, point cursor at [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables pstack there for shared skills, and keeps user configuration outside the copied pack. benny runs on cursor automations, so it is cursor-only.
 
 ## license
 

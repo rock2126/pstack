@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-npm install --no-save --ignore-scripts --no-audit --no-fund ajv@8 ajv-formats@3 fast-check@4.5.3
+npm install --no-save --ignore-scripts --no-audit --no-fund fast-check@4.5.3
 node scripts/generate-pstack-harness-trees.mjs --check
 node scripts/validate-plugins.mjs
 node scripts/check-pstack-docs.mjs

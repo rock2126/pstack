@@ -36,17 +36,15 @@ function read(dir, path) {
   return readFileSync(join(dir, path), "utf8");
 }
 
-test("generates complete, relocatable native and Claude packages from the same source", (t) => {
+test("generates complete, relocatable Antigravity and Codex packages from the same source", (t) => {
   const dir = fixture(t);
   pass(run(dir));
   pass(run(dir, "--check"));
-  const source = JSON.parse(read(dir, "pstack/plugin.json"));
+  const source = JSON.parse(read(dir, "pstack/metadata.json"));
   assert.deepEqual(JSON.parse(read(dir, `${tree}/plugin.json`)), { name: source.name, version: source.version, description: source.description, logo: "assets/logo.png" });
-  assert.equal(existsSync(join(dir, tree, ".claude-plugin")), false);
-  assert.equal(read(dir, "harness/pstack/claude-code/plugin.json"), read(dir, "pstack/plugin.json"));
-  assert.equal(read(dir, "harness/pstack/claude-code/.claude-plugin/plugin.json"), read(dir, "pstack/plugin.json"));
-  assert.equal(read(dir, "harness/pstack/claude-code/agents/poteto-agent.md"), read(dir, "pstack/agents/poteto-agent.md"));
-  assert.match(read(dir, "harness/pstack/claude-code/skills/poteto-mode/SKILL.md"), /\.\.\/\.\.\/docs\/harness\/claude-code\.md/);
+  assert.equal(read(dir, "harness/pstack/codex/plugin.json"), read(dir, "pstack/metadata.json"));
+  assert.equal(read(dir, "harness/pstack/codex/agents/poteto-agent.md"), read(dir, "pstack/agents/poteto-agent.md"));
+  assert.match(read(dir, "harness/pstack/codex/skills/poteto-mode/SKILL.md"), /\.\.\/\.\.\/docs\/harness\/codex\.md/);
   assert.deepEqual(readFileSync(join(dir, tree, "assets/logo.png")), readFileSync(join(dir, "pstack/assets/logo.png")));
   const names = readdirSync(join(dir, "pstack/skills")).filter((name) => existsSync(join(dir, "pstack/skills", name, "SKILL.md")));
   assert.deepEqual(readdirSync(join(dir, tree, "skills")), names);
@@ -113,7 +111,7 @@ test("invocation restrictions survive on skills with and without headings", (t) 
     assert.match(text, /Follow this skill only when the user explicitly requests it/);
     assert.match(text, /^disable-model-invocation: true$/m);
   }
-  assert.doesNotMatch(read(dir, "harness/pstack/claude-code/skills/bro/SKILL.md"), /Being listed in the skill catalog/);
+  assert.doesNotMatch(read(dir, "harness/pstack/codex/skills/bro/SKILL.md"), /Being listed in the skill catalog/);
 });
 
 for (const change of ["contents", "missing", "extra", "mode"]) {
@@ -134,7 +132,7 @@ for (const change of ["contents", "missing", "extra", "mode"]) {
   });
 }
 
-test("source edits invalidate all three trees", (t) => {
+test("source edits invalidate both trees", (t) => {
   const dir = fixture(t);
   pass(run(dir));
   const path = "pstack/skills/how/SKILL.md";
@@ -142,7 +140,6 @@ test("source edits invalidate all three trees", (t) => {
   const result = run(dir, "--check");
   assert.equal(result.status, 1);
   assert.match(result.output, /antigravity\/skills\/how\/SKILL.md/);
-  assert.match(result.output, /claude-code\/skills\/how\/SKILL.md/);
   assert.match(result.output, /codex\/skills\/how\/SKILL.md/);
 });
 
@@ -176,7 +173,7 @@ test("links leaving the installable tree fail generation", (t) => {
   const result = run(dir);
   assert.equal(result.status, 1);
   assert.match(result.output, /antigravity\/skills\/how\/SKILL.md links to/);
-  assert.match(result.output, /claude-code\/skills\/how\/SKILL.md links to/);
+  assert.match(result.output, /codex\/skills\/how\/SKILL.md links to/);
 });
 
 for (const change of ["bootstrap", "heading"]) {
@@ -185,18 +182,18 @@ for (const change of ["bootstrap", "heading"]) {
     const path = "pstack/agents/poteto-agent.md";
     const text = read(dir, path);
     writeFileSync(join(dir, path), change === "bootstrap"
-      ? text.replace("~/.cursor/plugins/", "~/.cursor/new-location/")
+      ? text.replace("../skills/poteto-mode/SKILL.md", "missing.md")
       : text.replace("# Poteto subagent", "Poteto subagent"));
     const result = run(dir);
     assert.equal(result.status, 1);
-    assert.match(result.output, change === "bootstrap" ? /Cursor install lookup changed/ : /has no H1/);
+    assert.match(result.output, change === "bootstrap" ? /Missing bundled skill lookup/ : /has no H1/);
     assert.equal(existsSync(join(dir, "harness")), false);
   });
 }
 
 test("independent inventory rejects a self-consistent generator that loses a platform", (t) => {
   const dir = fixture(t);
-  for (const path of ["fork", ".cursor-plugin", ".claude-plugin", ".agents"]) {
+  for (const path of ["fork", ".agents"]) {
     cpSync(join(root, path), join(dir, path), { recursive: true });
   }
   const check = (failure) => {
@@ -208,6 +205,11 @@ test("independent inventory rejects a self-consistent generator that loses a pla
   };
   pass(run(dir));
   check();
+  const stray = join(dir, ".unexpected-plugin");
+  mkdirSync(stray);
+  writeFileSync(join(stray, "marketplace.json"), "{}");
+  check(/unexpected marketplace/);
+  rmSync(stray, { recursive: true });
   const original = read(dir, generator);
   writeFileSync(join(dir, generator), original.replace(/^.*tree: "antigravity".*\n/m, ""));
   pass(run(dir));
@@ -221,7 +223,6 @@ test("independent inventory rejects a self-consistent generator that loses a pla
   check(/harness targets differ: .*unexpected/);
   pass(run(dir));
   for (const [path, error] of [
-    ["harness/pstack/claude-code/.claude-plugin/plugin.json", /native manifest mismatch/],
     ["harness/pstack/codex/.codex-plugin/plugin.json", /native manifest mismatch/],
     ["harness/pstack/antigravity/plugin.json", /antigravity\/plugin.json/],
     ["harness/pstack/codex/skills/swarm/SKILL.md", /skill mismatch .*swarm/],
@@ -231,7 +232,7 @@ test("independent inventory rejects a self-consistent generator that loses a pla
     check(error);
     writeFileSync(join(dir, path), before);
   }
-  for (const path of [".cursor-plugin", ".claude-plugin", ".agents/plugins"]) {
+  for (const path of [".agents/plugins"]) {
     const file = join(dir, path, "marketplace.json");
     const before = readFileSync(file, "utf8");
     const catalog = JSON.parse(before);

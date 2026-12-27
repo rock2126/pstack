@@ -7,10 +7,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PSTACK = join(ROOT, "pstack");
 const SKILLS = join(PSTACK, "skills");
-// Outside pstack/ so Cursor, which copies the whole plugin folder, does not install this tree too.
 const OUT = join(ROOT, "harness", "pstack");
 const HARNESSES = [
-  { tree: "claude-code", name: "Claude Code", adapter: "docs/harness/claude-code.md" },
   { tree: "codex", name: "Codex", adapter: "docs/harness/codex.md" },
   { tree: "antigravity", name: "Google Antigravity", adapter: "docs/harness/antigravity.md" },
 ];
@@ -20,13 +18,13 @@ const GITHUB = "https://github.com/rock2126/pstack";
 const LINK = /\]\(([^)\s]+)\)/g;
 const README = `# pstack harness tree
 
-This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, the adapters in \`pstack/docs/harness/\`, \`pstack/README.md\`, \`pstack/LICENSE\`, and \`pstack/plugin.json\`. Do not edit it by hand.
+This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, the adapters in \`pstack/docs/harness/\`, \`pstack/README.md\`, \`pstack/LICENSE\`, and \`pstack/metadata.json\`. Do not edit it by hand.
 
-Cursor uses \`pstack/\` directly. Claude Code installs \`claude-code/\`, Google Antigravity installs \`antigravity/\`, and Codex installs \`codex/\`. Each tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\`. A relative link to a pstack file that the tree leaves out points at that file on GitHub \`main\` instead.
+Google Antigravity installs \`antigravity/\`, and Codex installs \`codex/\`. A relative link to a pstack file that the tree leaves out points at that file on GitHub \`main\` instead.
 
 Codex's \`agents/openai.yaml\` files are generated from each skill's \`disable-model-invocation\` flag. In \`codex/agents/\`, \`*.md\` files are prompt references and \`*.toml\` files are Codex custom agent definitions. Codex plugins cannot bundle agents. Copy the TOML files into \`~/.codex/agents/\` or \`.codex/agents/\`.
 
-Claude Code uses the source logo as its plugin icon. Antigravity also bundles \`pstack/assets/logo.png\`. After editing those sources, run \`${COMMAND}\` from the repository root and commit the result.
+Antigravity also bundles \`pstack/assets/logo.png\`. After editing those sources, run \`${COMMAND}\` from the repository root and commit the result.
 `;
 
 const TERMS = [
@@ -48,7 +46,6 @@ const TERMS = [
   { key: "inherit-parent", re: /inherit-parent/ },
   { key: "pstack-models.mdc", re: /pstack-models\.mdc/ },
   { key: ".cursor/skills/", re: /\.cursor\/skills/ },
-  { key: "~/.cursor/plugins/", re: /\.cursor\/plugins|\.cursor-plugin/ },
   { key: ".cursor/rules/", re: /\.cursor\/rules|always-applied rule/ },
   { key: "agent-transcripts", re: /agent-transcripts|\.cursor\/projects/ },
   { key: "Cursor-only features", re: /Bugbot|Cursor [Aa]utomation|cursor\.(sh|com)\/automations|[Cc]loud [Aa]gent|built-in PR tool/ },
@@ -94,7 +91,7 @@ const users = new Map();
 for (const [skill, { usesCursorNames, wrap }] of classes) {
   if (usesCursorNames.size > 0 && !wrap) problems.push(`skills/${skill}/SKILL.md uses Cursor names but has no H1`);
   for (const key of usesCursorNames) users.set(key, [...(users.get(key) ?? []), skill]);
-  // Cursor runs a skill by its folder name and Claude Code lists it by its frontmatter `name`, so the two must match. The Agent Skills spec limits both to SKILL_NAME.
+  // The skill folder and frontmatter name must match. The Agent Skills spec limits both to SKILL_NAME.
   const frontmatter = readFileSync(join(SKILLS, skill, "SKILL.md"), "utf8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
   const name = frontmatter.match(/^name:(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2");
   if (name !== skill) problems.push(`skills/${skill}/SKILL.md has name ${JSON.stringify(name ?? "")}, not its folder name ${skill}`);
@@ -155,10 +152,8 @@ function adaptAntigravityAgents(files, adapter) {
     ];
     let body = match[2];
     if (!/^# /m.test(body)) throw new Error(`${path} needs an Antigravity adapter instruction but has no H1`);
-    if (name === "poteto-agent") {
-      const lookup = /With no path, before any other work, search `~\/\.cursor\/plugins\/`[^\n]+?highest `version`\./;
-      if (!lookup.test(body)) throw new Error(`Cursor install lookup changed in ${path}; update the Antigravity bootstrap`);
-      body = body.replace(lookup, "With no path, read [the bundled poteto-mode skill](../skills/poteto-mode/SKILL.md), resolving it relative to this agent file.");
+    if (name === "poteto-agent" && !body.includes("../skills/poteto-mode/SKILL.md")) {
+      throw new Error(`Missing bundled skill lookup in ${path}`);
     }
     const line = `Before following this prompt, read [the Google Antigravity adapter](../${adapter}). Apply its tool, model, and path mappings throughout this prompt.`;
     entry.bytes = Buffer.from(`---\n${fields.join("\n")}\n---\n${body.replace(/^(# .*)\n+/m, `$1\n\n${line}\n\n`)}`);
@@ -185,8 +180,7 @@ function codexAgent(path, text) {
     throw new Error(`${path} requires parsable name and description in its frontmatter`);
   }
   const preamble = "You run in Codex. Read the Codex adapter docs/harness/codex.md once. " +
-    "Wherever the instructions below say to search ~/.cursor/plugins/, use the absolute paths your parent gave you " +
-    "or the installed pstack package path from the skill catalog instead.";
+    "Resolve skill paths against the plugin root supplied by the parent or skill catalog, even when this TOML is installed separately.";
   const instructions = preamble + "\n\n" + text.slice(header[0].length);
   // TOML basic strings also require escaping DEL.
   const quote = (value) => JSON.stringify(value).replaceAll("\x7f", "\\u007f");
@@ -220,7 +214,7 @@ function render(harness) {
     }
   }
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
-  files.set("plugin.json", file(join(PSTACK, "plugin.json")));
+  files.set("plugin.json", file(join(PSTACK, "metadata.json")));
   if (harness.tree === "codex") {
     for (const path of walk(join(PSTACK, "docs/harness/codex"))) {
       files.set(relative(PSTACK, path), file(path));
@@ -241,14 +235,11 @@ function render(harness) {
       });
     }
   } else if (harness.tree === "antigravity") {
-    const { name, version, description } = JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8"));
+    const { name, version, description } = JSON.parse(readFileSync(join(PSTACK, "metadata.json"), "utf8"));
     const logo = "assets/logo.png";
     files.set(logo, file(join(PSTACK, logo)));
     files.set("plugin.json", { bytes: Buffer.from(`${JSON.stringify({ name, version, description, logo }, null, 2)}\n`), executable: false });
     adaptAntigravityAgents(files, harness.adapter);
-  } else {
-    files.set(".claude-plugin/plugin.json", file(join(PSTACK, "plugin.json")));
-    files.set(".claude-plugin/icon.png", file(join(PSTACK, "assets/logo.png")));
   }
   for (const [path, entry] of files) {
     if (!path.endsWith(".md")) continue;
