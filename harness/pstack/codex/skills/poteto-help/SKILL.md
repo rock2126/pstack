@@ -4,6 +4,8 @@ description: Guides users through pstack setup, /poteto-mode, and picking the sk
 disable-model-invocation: true
 ---
 
+Codex can truncate this prompt. Before acting, read the full installed SKILL.md at the supplied skill path, including its final section. If unavailable, report the missing instructions and stop.
+
 # Poteto help
 
 In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Codex.

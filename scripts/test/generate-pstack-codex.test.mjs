@@ -147,3 +147,15 @@ test("agents require a name and description in frontmatter", (t) => {
     assert.match(result.stderr, /agents\/comment-sicko.md requires parsable name and description/);
   }
 });
+
+test("long Codex entries request the complete installed file before CLI truncation", (t) => {
+  const f = fixture(t);
+  const path = "skills/manual/SKILL.md";
+  const content = f.read("pstack/" + path) + "long prompt\n".repeat(900) + "Final routing rule\n";
+  f.write("pstack/" + path, content);
+  succeeds(f.run());
+  const installed = f.read("harness/pstack/codex/" + path);
+  assert.match(installed.slice(0, 500), /read the full installed SKILL.md/);
+  assert.ok(installed.endsWith("Final routing rule\n"));
+  assert.doesNotMatch(f.read("harness/pstack/claude-code/" + path), /Codex can truncate/);
+});

@@ -3,6 +3,8 @@ name: setup-pstack
 description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
+Codex can truncate this prompt. Before acting, read the full installed SKILL.md at the supplied skill path, including its final section. If unavailable, report the missing instructions and stop.
+
 # Setup pstack
 
 In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Codex.

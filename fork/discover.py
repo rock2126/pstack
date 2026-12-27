@@ -35,3 +35,6 @@ with tempfile.TemporaryDirectory() as home:
     finally:
         p.terminate()
         p.wait(timeout=5)
+    signal.alarm(180)
+    from entrypoints import check_expansion
+    check_expansion(env)

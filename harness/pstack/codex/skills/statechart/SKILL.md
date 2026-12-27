@@ -4,6 +4,8 @@ description: "Check a TLA+ model with TLC or a Lean 4 proof and draw it as Merma
 disable-model-invocation: true
 ---
 
+Codex can truncate this prompt. Before acting, read the full installed SKILL.md at the supplied skill path, including its final section. If unavailable, report the missing instructions and stop.
+
 # Statechart
 
 Draw how a TLA+ system moves between states or how a Lean 4 proof works, in the operator's words.

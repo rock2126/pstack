@@ -6,7 +6,7 @@ node scripts/validate-plugins.mjs
 node scripts/check-pstack-docs.mjs
 python3 fork/matrix.py
 python3 fork/fixture.py
-python3 fork/discover.py
+python3 -B fork/discover.py
 node --test scripts/test/*.test.mjs
 python3 fork/reap.py node --disable-warning=ExperimentalWarning --test pstack/skills/*/scripts/test/*.test.ts
 (

@@ -257,7 +257,13 @@ function render(harness) {
       const kind = statSync(join(PSTACK, target)).isDirectory() ? "tree" : "blob";
       return `](${GITHUB}/${kind}/main/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
     });
-    entry.bytes = Buffer.from(text);
+    // CLI builds may silently clip skill prompts at 8,000 bytes, before the playbook index.
+    if (harness.tree === "codex" && /^skills\/[^/]+\/SKILL\.md$/.test(path) && Buffer.byteLength(text) >= 7800) {
+      const guard = "Codex can truncate this prompt. Before acting, read the full installed SKILL.md at the supplied skill path, including its final section. If unavailable, report the missing instructions and stop.";
+      entry.bytes = Buffer.from(text.replace(/^(---\n[\s\S]*?\n---)\n+/, (header) => header + guard + "\n\n"));
+    } else {
+      entry.bytes = Buffer.from(text);
+    }
     if (harness.tree === "codex" && /^agents\/[^/]+\.md$/.test(path)) {
       files.set(path.replace(/\.md$/, ".toml"), {
         bytes: Buffer.from(codexAgent(path, text)),
