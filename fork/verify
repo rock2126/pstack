@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+npm install --no-save --ignore-scripts --no-audit --no-fund ajv@8 ajv-formats@3 fast-check@4.5.3
+node scripts/generate-pstack-harness-trees.mjs --check
+node scripts/validate-plugins.mjs
+node scripts/check-pstack-docs.mjs
+python3 fork/matrix.py
+python3 fork/fixture.py
+python3 fork/discover.py
+node --test scripts/test/*.test.mjs
+python3 fork/reap.py node --disable-warning=ExperimentalWarning --test pstack/skills/*/scripts/test/*.test.ts
+(
+  cd pstack/skills/poteto-mode/scripts
+  bun install --frozen-lockfile --ignore-scripts
+  bun test watch-pr
+  bun run typecheck
+)
