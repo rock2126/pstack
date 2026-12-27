@@ -4,11 +4,11 @@ target=$(git rev-parse --verify MERGE_HEAD)
 [[ $# == 1 && $1 == "$target" && $(git branch --show-current) == sync/${target:0:12} ]] || exit 1
 [[ -z $(git diff --name-only --diff-filter=U -- . ':!harness/pstack') ]] || { echo "Resolve source conflicts first"; exit 1; }
 git diff --quiet -- . ':!harness/pstack' || { echo "Stage reviewed source resolutions"; exit 1; }
-node scripts/generate-pstack-harness-trees.mjs
-git add -A -- harness/pstack
-git diff --cached --check
 home=$(mktemp -d)
 trap 'rm -rf -- "$home"' EXIT
+env -i HOME="$home" PATH="$PATH" node scripts/generate-pstack-harness-trees.mjs
+git add -A -- harness/pstack
+git diff --cached --check
 env -i HOME="$home" PATH="$PATH" npm_config_ignore_scripts=true \
   HTTP_PROXY="${HTTP_PROXY:-}" HTTPS_PROXY="${HTTPS_PROXY:-}" NO_PROXY="${NO_PROXY:-}" \
   NODE_EXTRA_CA_CERTS="${NODE_EXTRA_CA_CERTS:-}" SSL_CERT_FILE="${SSL_CERT_FILE:-}" fork/verify

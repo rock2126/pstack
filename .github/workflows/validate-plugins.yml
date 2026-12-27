@@ -11,6 +11,7 @@ on:
       - "pstack/**"
       - "harness/**"
       - "scripts/**"
+      - "fork/**"
       - ".github/workflows/validate-plugins.yml"
 
 jobs:
@@ -34,6 +35,12 @@ jobs:
 
       - name: Check generated pstack harness trees
         run: node scripts/generate-pstack-harness-trees.mjs --check
+
+      - name: Check fork inventory and isolated fixtures
+        run: |
+          node scripts/check-pstack-docs.mjs
+          python3 fork/matrix.py
+          python3 fork/fixture.py
 
       - name: Test pstack skill scripts
         run: node --disable-warning=ExperimentalWarning --test pstack/skills/*/scripts/test/*.test.ts
