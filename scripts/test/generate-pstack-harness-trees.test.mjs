@@ -53,7 +53,8 @@ test("generates complete, relocatable native and Claude packages from the same s
   assert.equal(read(dir, `${tree}/LICENSE`), read(dir, "pstack/LICENSE"));
   assert.equal(read(dir, `${tree}/docs/guide/README.md`), read(dir, "pstack/docs/guide/README.md"));
   const executable = "skills/poteto-mode/scripts/watch-pr/watch-pr";
-  assert.equal(statSync(join(dir, tree, executable)).mode & 0o111, statSync(join(dir, "pstack", executable)).mode & 0o111);
+  // Git tracks the owner execute bit. A restrictive checkout umask can mask the rest.
+  assert.equal(statSync(join(dir, tree, executable)).mode & 0o100, statSync(join(dir, "pstack", executable)).mode & 0o100);
 
   // Simulate a copy-only installation, without access to the source checkout.
   const installed = join(dir, "workspace/.agents/plugins/pstack");
@@ -133,7 +134,7 @@ for (const change of ["contents", "missing", "extra", "mode"]) {
   });
 }
 
-test("source edits invalidate both trees", (t) => {
+test("source edits invalidate all three trees", (t) => {
   const dir = fixture(t);
   pass(run(dir));
   const path = "pstack/skills/how/SKILL.md";
@@ -142,9 +143,10 @@ test("source edits invalidate both trees", (t) => {
   assert.equal(result.status, 1);
   assert.match(result.output, /antigravity\/skills\/how\/SKILL.md/);
   assert.match(result.output, /claude-code\/skills\/how\/SKILL.md/);
+  assert.match(result.output, /codex\/skills\/how\/SKILL.md/);
 });
 
-test("missing adapter mappings fail before overwriting either tree", (t) => {
+test("missing adapter mappings fail before overwriting any tree", (t) => {
   const dir = fixture(t);
   pass(run(dir));
   const before = read(dir, `${tree}/plugin.json`);
