@@ -193,3 +193,51 @@ for (const change of ["bootstrap", "heading"]) {
     assert.equal(existsSync(join(dir, "harness")), false);
   });
 }
+
+test("independent inventory rejects a self-consistent generator that loses a platform", (t) => {
+  const dir = fixture(t);
+  for (const path of ["fork", ".cursor-plugin", ".claude-plugin", ".agents"]) {
+    cpSync(join(root, path), join(dir, path), { recursive: true });
+  }
+  const check = (failure) => {
+    const result = spawnSync("python3", ["fork/matrix.py"], { cwd: dir, encoding: "utf8" });
+    assert.ifError(result.error);
+    if (!failure) return assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, failure);
+  };
+  pass(run(dir));
+  check();
+  const original = read(dir, generator);
+  writeFileSync(join(dir, generator), original.replace(/^.*tree: "antigravity".*\n/m, ""));
+  pass(run(dir));
+  pass(run(dir, "--check"));
+  assert.ok(!existsSync(join(dir, tree)));
+  check(/harness targets differ: .*antigravity/);
+
+  writeFileSync(join(dir, generator), original);
+  pass(run(dir));
+  mkdirSync(join(dir, "harness/pstack/unexpected"));
+  check(/harness targets differ: .*unexpected/);
+  pass(run(dir));
+  for (const [path, error] of [
+    ["harness/pstack/claude-code/.claude-plugin/plugin.json", /native manifest mismatch/],
+    ["harness/pstack/codex/.codex-plugin/plugin.json", /native manifest mismatch/],
+    ["harness/pstack/antigravity/plugin.json", /antigravity\/plugin.json/],
+    ["harness/pstack/codex/skills/swarm/SKILL.md", /skill mismatch .*swarm/],
+  ]) {
+    const before = read(dir, path);
+    rmSync(join(dir, path));
+    check(error);
+    writeFileSync(join(dir, path), before);
+  }
+  for (const path of [".cursor-plugin", ".claude-plugin", ".agents/plugins"]) {
+    const file = join(dir, path, "marketplace.json");
+    const before = readFileSync(file, "utf8");
+    const { plugins } = JSON.parse(before);
+    writeFileSync(file, JSON.stringify({ plugins: plugins.filter((p) => p.name !== "pstack") }));
+    check(/expected exactly one pstack registration/);
+    writeFileSync(file, before);
+  }
+  check();
+});

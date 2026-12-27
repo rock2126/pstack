@@ -8,7 +8,8 @@ from pathlib import Path
 
 src = Path('pstack')
 hosts = ['claude-code', 'codex', 'antigravity']
-trees = [src] + [Path('harness/pstack') / host for host in hosts]
+output = Path('harness/pstack')
+trees = [src] + [output / host for host in hosts]
 skills = sorted(p.parent.name for p in src.glob('skills/*/SKILL.md'))
 mode = Path('skills/poteto-mode')
 books = sorted(p.stem for p in (src / mode / 'playbooks').glob('*.md'))
@@ -30,17 +31,40 @@ def files(root):
 
 if sys.flags.optimize:
     sys.exit("Run without -O")
+# Independent of the generator's target list. No canonical skill is excluded.
+actual = {p.name for p in output.iterdir() if p.is_dir()}
+assert actual == set(hosts), f'harness targets differ: {sorted(actual ^ set(hosts))}'
+assert skills, 'empty canonical skill inventory'
+# Antigravity installs its standalone plugin.json directly, without a marketplace.
+registrations = {
+    '.cursor-plugin': 'pstack',
+    '.claude-plugin': './harness/pstack/claude-code',
+    '.agents/plugins': {'source': 'local', 'path': './harness/pstack/codex'},
+}
+for directory, expected in registrations.items():
+    path = Path(directory) / 'marketplace.json'
+    entries = json.loads(path.read_text())['plugins']
+    sources = [entry['source'] for entry in entries if entry.get('name') == 'pstack']
+    assert sources == [expected], f'{path}: expected exactly one pstack registration at {expected}'
+
+native = {'pstack': '.cursor-plugin', 'claude-code': '.claude-plugin', 'codex': '.codex-plugin'}
 for tree in trees:
-    assert skills == sorted(p.parent.name for p in tree.glob('skills/*/SKILL.md'))
+    names = {p.parent.name for p in tree.glob('skills/*/SKILL.md')}
+    assert names == set(skills), f'{tree}: skill mismatch {sorted(names ^ set(skills))}'
     assert agents == sorted(p.stem for p in tree.glob('agents/*.md'))
     assert books == sorted(p.stem for p in (tree / mode / 'playbooks').glob('*.md'))
     assert (tree / 'LICENSE').read_bytes() == (src / 'LICENSE').read_bytes()
     assert not (tree / 'hooks').exists()
-    for path in tree.glob('.*-plugin/plugin.json'):
+    paths = set(tree.glob('.*-plugin/plugin.json'))
+    expected_paths = {tree / native[tree.name] / 'plugin.json'} if tree.name in native else set()
+    assert paths == expected_paths, f'{tree}: native manifest mismatch {paths ^ expected_paths}'
+    for path in paths | {tree / 'plugin.json'}:
         plugin = json.loads(path.read_text())
-        assert 'hooks' not in plugin and plugin['name'] == 'pstack'
-    plugin = json.loads((tree / 'plugin.json').read_text())
-    assert 'hooks' not in plugin and plugin['version'] == manifest['version']
+        assert 'hooks' not in plugin and plugin['name'] == 'pstack' and plugin['version'] == manifest['version'], path
+        if path.parent.name == '.codex-plugin':
+            assert plugin['skills'] == './skills/', path
+        if tree.name == 'antigravity':
+            assert plugin['logo'] == 'assets/logo.png' and (tree / plugin['logo']).is_file(), path
     text = (tree / mode / 'SKILL.md').read_text()
     assert sorted(map(slug, text.strip().splitlines()[-1].split(', '))) == books
     section = text.split('## Principles\n')[1].split('\n## ')[0]
