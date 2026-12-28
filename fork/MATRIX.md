@@ -158,7 +158,13 @@ Review every changed row and any new host-specific term during updates. The gene
 - Always-applied rule → A Markdown rule with `trigger: always_on`, as above.
 - A GitHub link to `pstack/README.md` or `pstack/docs/guide/` → Read the corresponding bundled file under `<pstack>` when it exists.
 - `agent-transcripts`, `~/.cursor/projects/` → Use the current Antigravity conversation or explicitly supplied transcript. If no transcript is exposed, report the missing input; do not guess a private cache path or read another workspace's conversations.
+- Cursor feature → Antigravity replacement | Boundary / note
+- Automations / `/loop` → `schedule` tool (one-shot timer or cron) and the `automation` skill | Create a standing daemon cron only when the user explicitly requests scheduling. Do not poll with shell `sleep`.
+- Cloud Agents (`environment: "cloud"`) → `invoke_subagent` with `Workspace: "branch"` or `"share"` | Local isolated worktree/copy, not a remote hosted VM. Keep independent parallel slices isolated and verify checkout before editing.
+- Bugbot integration → `interrogate` + `no-comments` (`comment-sicko`) + `blast-radius` for local review; `gh pr view` / `gh api` for existing PR threads | No hosted Cursor Bugbot service; existing Bugbot threads remain ordinary forge review input.
+- Built-in PR tool → Local forge CLI such as `gh` (`gh pr create`, `view`, `checks`, `merge`, `api`) and bundled `watch-pr` | Uses the user's authenticated forge CLI.
+- `SendToUser` → `send_message` between agents; normal parent reply to the user | Subagents report back to the parent; the parent summarizes for the user.
 
 Canonical source SHA256 for manual review of changed rules and inventory
 
-54ce36c9cc4bf5771b38724980032c2a51f1ed1ca4ddffa898bd0fa1eee4aada
+de485ab933d1dec5e6f5a319352b7f0e7bcab8c984ae3052ccb45bfb1fbfb5f3

@@ -75,4 +75,14 @@ If deslop or the original UI and CLI control tools are absent, review the diff d
 
 ## Cursor-only features
 
-Report `Skipped in Antigravity: <step>. <reason>.` for unavailable Cursor Automations, routine state APIs, `SendToUser`, or Cursor cloud-agent infrastructure. Continue independent steps and name any missing output needed downstream. Do not substitute Antigravity scheduling without an explicit request. Existing Bugbot review threads remain ordinary forge review input; skip attempts to configure or wait for a nonexistent Bugbot integration. Replace a built-in PR tool with the forge command specified by the skill, such as `gh pr create`.
+Map upstream Cursor-only capabilities to Antigravity equivalents where supported, and state the real boundary when a hosted Cursor service has no local counterpart:
+
+| Cursor feature | Antigravity replacement | Boundary / note |
+| --- | --- | --- |
+| Automations / `/loop` | `schedule` tool (one-shot timer or cron) and the `automation` skill | Create a standing daemon cron only when the user explicitly requests scheduling. Do not poll with shell `sleep`. |
+| Cloud Agents (`environment: "cloud"`) | `invoke_subagent` with `Workspace: "branch"` or `"share"` | Local isolated worktree/copy, not a remote hosted VM. Keep independent parallel slices isolated and verify checkout before editing. |
+| Bugbot integration | `interrogate` + `no-comments` (`comment-sicko`) + `blast-radius` for local review; `gh pr view` / `gh api` for existing PR threads | No hosted Cursor Bugbot service; existing Bugbot threads remain ordinary forge review input. |
+| Built-in PR tool | Local forge CLI such as `gh` (`gh pr create`, `view`, `checks`, `merge`, `api`) and bundled `watch-pr` | Uses the user's authenticated forge CLI. |
+| `SendToUser` | `send_message` between agents; normal parent reply to the user | Subagents report back to the parent; the parent summarizes for the user. |
+
+For capabilities that depend strictly on private Cursor server APIs (such as Cursor routine state APIs or hosted Cursor cloud VMs), report `Skipped in Antigravity: <step>. <reason>.`, continue independent steps, and name any missing output needed downstream.
