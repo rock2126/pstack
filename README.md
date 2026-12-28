@@ -13,6 +13,19 @@ codex plugin add pstack@rock2126-pstack
 
 Start a new session and select `$pstack:setup-pstack` or `$pstack:poteto-mode`. The [Codex adapter](pstack/docs/harness/codex.md) covers custom agent TOML files and the fallback when the client cannot select an agent by name.
 
+#### Optional default routing for Codex
+
+After installing the plugin, run these commands from a trusted checkout of this repository.
+
+```sh
+node pstack/docs/harness/codex/profile.mjs enable
+node pstack/docs/harness/codex/profile.mjs doctor
+```
+
+Start a new chat. Ask for an engineering review in plain language. Every task uses pstack by default, including a one-file edit or Git check. Simple requests use the lightweight single-agent workflow. To opt out for one task, say “skip pstack”. To remove only the managed instructions, run `node pstack/docs/harness/codex/profile.mjs disable`.
+
+The profile writes a marked section to `$CODEX_HOME/AGENTS.md` (usually `~/.codex/AGENTS.md`) for all projects. Keep the checkout available and rerun `enable` after moving it or changing plugin versions. The profile leaves model preferences, approvals and credentials alone. See [routing, worktrees and foreground checks](pstack/docs/harness/codex.md#optional-default-routing).
+
 ### Google Antigravity
 
 Clone this repository.

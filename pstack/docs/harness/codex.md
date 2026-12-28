@@ -13,7 +13,7 @@ pstack skills use Cursor names. In Codex, read this file once per session. Apply
 | `Read`, `Grep`, `Glob`, `Bash` | Use the session's file and shell tools. Use `rg` for searches. |
 | `create-skill`, `deslop`, `control-cli`, `control-ui` | Use the corresponding installed skill or native tool when available. The Cursor team kit is not bundled. Run CLI checks through the shell. Drive UI with the exposed browser or computer tools. Clean up code directly when there is no matching skill. Report any required live check that cannot run. |
 
-The package generates `agents/openai.yaml` from each skill's `disable-model-invocation` flag. Explicit selection loads the skill. Read sibling skills by their packaged paths, even when they are absent from the automatic catalog. Invoke `poteto-mode` for each new task. Cursor Custom Modes do not apply in Codex.
+The package generates `agents/openai.yaml` from each skill's `disable-model-invocation` flag. Explicit selection loads the skill. Read sibling skills by their packaged paths, even when they are absent from the automatic catalog. Without the optional profile, invoke `poteto-mode` for each new task. Cursor Custom Modes do not apply in Codex.
 
 When creating or updating a skill, including `automate-me`'s `<handle>-mode`, translate its invocation policy too. In that skill's `agents/openai.yaml`, set `policy.allow_implicit_invocation` to the inverse of `disable-model-invocation`. Preserve other existing fields. Frontmatter alone does not express Codex's documented invocation policy. For an explicit-only mode, write:
 
@@ -21,6 +21,38 @@ When creating or updating a skill, including `automate-me`'s `<handle>-mode`, tr
 policy:
   allow_implicit_invocation: false
 ```
+
+## Optional default routing
+
+Use [profile.mjs](codex/profile.mjs) from a trusted checkout or installed package. The examples use the repository root.
+
+```sh
+node pstack/docs/harness/codex/profile.mjs status
+node pstack/docs/harness/codex/profile.mjs enable
+node pstack/docs/harness/codex/profile.mjs doctor
+node pstack/docs/harness/codex/profile.mjs disable
+```
+
+- `enable` discovers the installed plugin through the Codex CLI. It adds or refreshes one managed block in the user AGENTS.md for new chats across projects. No plugin hooks run. Explicit skill choices and requests to skip pstack take priority. Do not edit between the markers.
+- `status` reports the installed path, current Node runtime and routing state. Rerun `enable` on `refresh`, including after moving the helper scripts. An active AGENTS.override.md shadows the profile. The installer refuses to replace that file or follow an AGENTS.md symlink.
+- `doctor` additionally compares the optional model sheet with the visible CLI model catalog. It returns nonzero for inactive routing, missing tools, unsupported compressed history or unsupported model choices. The current session's spawn tool still determines what can run. Use `$pstack:setup-pstack` to change the sheet.
+- `disable` removes the managed section even if the plugin has already been removed. It preserves unrelated instructions and the model sheet.
+
+The profile routes every top-level request through pstack, including technical questions, one-file changes and Git operations. Read the installed mode and adapter once per session. Match each new goal to its workflow and continue the existing one on follow-ups. Scale the verification to the change. Use a single agent for simple work and at most two concurrent delegates by default. These are instructions, not a billing cap or sandbox. Do not launch an extra review panel for a routine command. When a required independent check cannot run, report it. Follow the user's scope for external actions even when a playbook mentions publishing.
+
+### Local substitutes for cloud worktrees and loops
+
+Use [tools.mjs](codex/tools.mjs) in the target repository. Replace the example path with the absolute helper path printed by `status`.
+
+```sh
+base=$(git rev-parse HEAD)
+node /path/to/tools.mjs worktree "$base"
+node /path/to/tools.mjs watch 10 15 -- test -f ./build/ready
+```
+
+For parallel writes, run `worktree` once per writer against a clean repository. Give the writer the returned absolute path and commit. Each checkout is detached with independent files and index. Git refs, credentials and system resources remain shared. Assign distinct ports and output paths. If the shared tree has edits, serialize or choose a clean committed base without discarding work. Inspect and transfer each result before removing its worktree with Git. The helper never removes a populated checkout.
+
+For an explicitly requested status check, `watch` runs the given executable and literal arguments in the foreground. Use a read-only check that returns 0 for ready, 1 for pending and another code for failure. It stops on success, failure or exhaustion. It allows 1 to 120 attempts, an interval of 1 to 3600 seconds and up to 60 seconds per direct child. It does not inspect command safety, schedule future runs, start a model or grant access. Use a native automation only when explicitly requested. Never poll a command that publishes or changes state.
 
 ## Subagents
 

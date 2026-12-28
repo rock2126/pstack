@@ -24,11 +24,15 @@ async function* rollouts(directory) {
   }
 }
 
-export async function* readRollout(path) {
-  const compressed = path.endsWith(".zst");
+export function supportsCompressedHistory() {
   const [major, minor] = process.versions.node.split(".").map(Number);
   const safeZstd = (major === 24 && minor >= 22) || (major === 26 && minor >= 10) || major > 26;
-  if (compressed && (!safeZstd || typeof zlib.createZstdDecompress !== "function")) {
+  return safeZstd && typeof zlib.createZstdDecompress === "function";
+}
+
+export async function* readRollout(path) {
+  const compressed = path.endsWith(".zst");
+  if (compressed && !supportsCompressedHistory()) {
     throw new Error(`Compressed Codex history requires Node.js 24.22+ (24.x) or 26.10+; ${process.versions.node} may silently omit Zstd frames or accept truncated data`);
   }
   const source = createReadStream(path);

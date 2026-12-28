@@ -62,5 +62,19 @@ def check_expansion(env):
                         raise RuntimeError(f'Unprotected partial prompt for {skill}')
                     status = 'partial body with full-file instruction and verified path'
                 print('Verified CLI prompt expansion for', skill, status)
+
+            profile = installed.parents[2] / 'docs/harness/codex/profile.mjs'
+            instructions = Path(env['CODEX_HOME']) / 'AGENTS.md'
+            instructions.write_text('Keep the fixture rule.\n')
+            for action in ['enable', 'disable']:
+                subprocess.run(['node', str(profile), action], cwd=tmp, env=env, check=True, timeout=30)
+                server.inputs = []
+                subprocess.run([*args, 'Review a list deduplication fixture. No actions.'],
+                               cwd=tmp, env=env, capture_output=True, timeout=30, check=True)
+                payload = ''.join(server.inputs)
+                routed = 'rock2126-pstack begin' in payload and 'every top-level task' in payload
+                if 'Keep the fixture rule.' not in payload or routed != (action == 'enable'):
+                    raise RuntimeError(f'Wrong default routing after {action}')
+            print('Verified default routing instructions in plain Codex requests and removal')
         finally:
             server.shutdown()
