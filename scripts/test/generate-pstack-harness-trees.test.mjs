@@ -41,7 +41,21 @@ test("generates complete, relocatable Antigravity and Codex packages from the sa
   pass(run(dir));
   pass(run(dir, "--check"));
   const source = JSON.parse(read(dir, "pstack/metadata.json"));
-  assert.deepEqual(JSON.parse(read(dir, `${tree}/plugin.json`)), { name: source.name, version: source.version, description: source.description, logo: "assets/logo.png" });
+  assert.deepEqual(JSON.parse(read(dir, `${tree}/plugin.json`)), {
+    name: source.name,
+    displayName: source.name,
+    version: source.version,
+    description: source.description,
+    logo: "assets/logo.png",
+    author: source.author,
+    homepage: source.homepage,
+    repository: source.repository,
+    suggestedPrompts: [
+      "Run /pstack:setup-pstack to configure model tiers for this workspace",
+      "Use /pstack:poteto-mode to design and build the smallest verified change",
+      "Use /pstack:swarm to parallelize independent checks and return one report",
+    ],
+  });
   assert.equal(read(dir, "harness/pstack/codex/plugin.json"), read(dir, "pstack/metadata.json"));
   assert.equal(read(dir, "harness/pstack/codex/agents/poteto-agent.md"), read(dir, "pstack/agents/poteto-agent.md"));
   assert.match(read(dir, "harness/pstack/codex/skills/poteto-mode/SKILL.md"), /\.\.\/\.\.\/docs\/harness\/codex\.md/);

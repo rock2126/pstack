@@ -1,6 +1,17 @@
 {
   "name": "pstack",
+  "displayName": "pstack",
   "version": "0.15.51",
   "description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
-  "logo": "assets/logo.png"
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "Lauren Tan"
+  },
+  "homepage": "https://github.com/rock2126/pstack",
+  "repository": "https://github.com/rock2126/pstack",
+  "suggestedPrompts": [
+    "Run /pstack:setup-pstack to configure model tiers for this workspace",
+    "Use /pstack:poteto-mode to design and build the smallest verified change",
+    "Use /pstack:swarm to parallelize independent checks and return one report"
+  ]
 }

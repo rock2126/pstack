@@ -161,4 +161,4 @@ Review every changed row and any new host-specific term during updates. The gene
 
 Canonical source SHA256 for manual review of changed rules and inventory
 
-3afa0418285034c9f4462eed1ba3c0ee5fb418f518443c33dbcec400ed520a16
+54ce36c9cc4bf5771b38724980032c2a51f1ed1ca4ddffa898bd0fa1eee4aada

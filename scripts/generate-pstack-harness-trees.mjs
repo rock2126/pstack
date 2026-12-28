@@ -235,10 +235,18 @@ function render(harness) {
       });
     }
   } else if (harness.tree === "antigravity") {
-    const { name, version, description } = JSON.parse(readFileSync(join(PSTACK, "metadata.json"), "utf8"));
+    const { name, version, description, author, homepage, repository } = JSON.parse(readFileSync(join(PSTACK, "metadata.json"), "utf8"));
     const logo = "assets/logo.png";
+    const suggestedPrompts = [
+      "Run /pstack:setup-pstack to configure model tiers for this workspace",
+      "Use /pstack:poteto-mode to design and build the smallest verified change",
+      "Use /pstack:swarm to parallelize independent checks and return one report",
+    ];
     files.set(logo, file(join(PSTACK, logo)));
-    files.set("plugin.json", { bytes: Buffer.from(`${JSON.stringify({ name, version, description, logo }, null, 2)}\n`), executable: false });
+    files.set("plugin.json", {
+      bytes: Buffer.from(`${JSON.stringify({ name, displayName: name, version, description, logo, author, homepage, repository, suggestedPrompts }, null, 2)}\n`),
+      executable: false,
+    });
     adaptAntigravityAgents(files, harness.adapter);
   }
   for (const [path, entry] of files) {

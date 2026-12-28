@@ -12,7 +12,7 @@ agy plugin install ./harness/pstack/antigravity
 
 For a workspace installation in the Antigravity App, copy the **entire** generated `harness/pstack/antigravity` directory to `<workspace>/.agents/plugins/pstack`. Keep the skills, agents, guide, and adapter together so relative links survive installation. Update by replacing that installed copy with a newly generated tree. Install only the generated package. See [Antigravity plugins](https://www.antigravity.google/docs/plugins/).
 
-The native manifest contains the source plugin's name, version, description, and logo path. Generate both harness trees with `node scripts/generate-pstack-harness-trees.mjs`; verify them with the same command plus `--check`.
+The native manifest contains the source plugin's `name`, `displayName`, `version`, `description`, `logo`, `author`, `homepage`, `repository`, and `suggestedPrompts`. Generate both harness trees with `node scripts/generate-pstack-harness-trees.mjs`; verify them with the same command plus `--check`.
 
 Use `/pstack:swarm` where plugin commands are namespaced. The built-in `/swarm` does not verify this plugin. Confirm the loaded skill path before testing delegation.
 
