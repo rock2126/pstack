@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as home:
         print(rpc(1, 'initialize', {'clientInfo': {'name': 'probe', 'version': '1'}}))
         data = rpc(2, 'skills/list', {'cwds': [home], 'forceReload': True})['data'][0]
         found = {x['name'] for x in data['skills'] if x['enabled'] and '/pstack/' in x['path']
-                 and Path(x['path']).resolve().is_relative_to(home)}
+                 and Path(x['path']).resolve().is_relative_to(Path(home).resolve())}
         if data['errors'] or found != expected:
             raise RuntimeError((data['errors'], expected ^ found))
         print(len(found), 'enabled pstack skills discovered')

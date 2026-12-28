@@ -135,8 +135,8 @@ Review every changed row and any new host-specific term during updates. The gene
 - `Task` → `invoke_subagent`, using the live tool schema. Give the worker its task, relevant context, and absolute paths to the installed skills; workers start without the parent's conversation.
 - `AskQuestion` → Ask in plain text if the session has no structured question tool.
 - Open a todolist → Maintain a task list in the conversation if no task-list tool is available.
-- Run another pstack skill → Read `<pstack>/skills/<name>/SKILL.md` with `view_file` and follow it. Resolve references relative to that file, regardless of catalog visibility or slash-command names.
-- `Grep`, `Glob`, `Read`, shell execution → Use the available search, file-reading, and terminal tools, such as `grep_search`, `view_file`, and `run_command`.
+- Run another pstack skill → Read `<pstack>/skills/<name>/SKILL.md` with `read_file` and follow it. Resolve references relative to that file, regardless of catalog visibility or slash-command names.
+- `Grep`, `Glob`, `Read`, shell execution → Use the available file-reading, editing, and terminal tools, such as `read_file`, `edit_file`, `write_file`, and `run_command` (use `rg`/`grep` via `run_command` when no `grep_search` tool is exposed).
 - `generalPurpose` → The built-in `self` agent for ordinary helpers.
 - `poteto-agent`, `comment-sicko` → The corresponding generated agent under `<pstack>/agents/`. Pass the absolute poteto-mode skill path to `poteto-agent`.
 - `readonly: true` → Explicitly prohibit edits in the worker brief and inspect the resulting diff. This instruction alone is not a filesystem permission boundary.
@@ -161,4 +161,4 @@ Review every changed row and any new host-specific term during updates. The gene
 
 Canonical source SHA256 for manual review of changed rules and inventory
 
-a11ab117ebcee2a4347909038af95b42c3b88eb93a6e7f4a26e490701773fd9a
+3afa0418285034c9f4462eed1ba3c0ee5fb418f518443c33dbcec400ed520a16

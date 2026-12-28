@@ -23,8 +23,8 @@ Use `/pstack:swarm` where plugin commands are namespaced. The built-in `/swarm` 
 | `Task` | `invoke_subagent`, using the live tool schema. Give the worker its task, relevant context, and absolute paths to the installed skills; workers start without the parent's conversation. |
 | `AskQuestion` | Ask in plain text if the session has no structured question tool. |
 | Open a todolist | Maintain a task list in the conversation if no task-list tool is available. |
-| Run another pstack skill | Read `<pstack>/skills/<name>/SKILL.md` with `view_file` and follow it. Resolve references relative to that file, regardless of catalog visibility or slash-command names. |
-| `Grep`, `Glob`, `Read`, shell execution | Use the available search, file-reading, and terminal tools, such as `grep_search`, `view_file`, and `run_command`. |
+| Run another pstack skill | Read `<pstack>/skills/<name>/SKILL.md` with `read_file` and follow it. Resolve references relative to that file, regardless of catalog visibility or slash-command names. |
+| `Grep`, `Glob`, `Read`, shell execution | Use the available file-reading, editing, and terminal tools, such as `read_file`, `edit_file`, `write_file`, and `run_command` (use `rg`/`grep` via `run_command` when no `grep_search` tool is exposed). |
 | `generalPurpose` | The built-in `self` agent for ordinary helpers. |
 | `poteto-agent`, `comment-sicko` | The corresponding generated agent under `<pstack>/agents/`. Pass the absolute poteto-mode skill path to `poteto-agent`. |
 | `readonly: true` | Explicitly prohibit edits in the worker brief and inspect the resulting diff. This instruction alone is not a filesystem permission boundary. |
@@ -36,7 +36,7 @@ Use `/pstack:swarm` where plugin commands are namespaced. The built-in `/swarm` 
 | `resume` | Message an existing idle worker when supported and when the playbook allows reuse. Otherwise start a new worker with the earlier result in its brief. |
 | `file_attachments` | Include the file paths in the brief. |
 
-The generator converts Cursor agent metadata to `mainAgent: false`, `subagent: true`, an explicit tool list, and `commandExecutionPolicy: sandbox`. The grants are `view_file`, `grep_search`, `replace_file_content`, `run_command`, and `invoke_subagent`: both source agents can edit files, including comments, and call skills that delegate. These are tool names, not capability categories such as `filesystem`, `terminal`, or `code_execution`. Permissions still come from the host. Standalone workspace definitions belong in `.agents/agents/*.md`; the plugin bundles them in `agents/`. See [custom subagents](https://www.antigravity.google/docs/subagents/). If the current surface does not offer subagents, report that limitation before executing a workflow that requires them.
+The generator converts Cursor agent metadata to `mainAgent: false`, `subagent: true`, an explicit tool list, and `commandExecutionPolicy: sandbox`. The grants are `read_file`, `edit_file`, `write_file`, `run_command`, and `invoke_subagent`: both source agents can read, create, and edit files, including comments, and call skills that delegate (older Antigravity surfaces may alias these to `view_file` / `replace_file_content`). These are tool names, not capability categories such as `filesystem`, `terminal`, or `code_execution`. Permissions still come from the host. Standalone workspace definitions belong in `.agents/agents/*.md`; the plugin bundles them in `agents/`. See [custom subagents](https://www.antigravity.google/docs/subagents/). If the current surface does not offer subagents, report that limitation before executing a workflow that requires them.
 
 ## Models and setup-pstack
 

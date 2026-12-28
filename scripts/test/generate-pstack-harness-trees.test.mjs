@@ -73,7 +73,7 @@ test("agents load the adapter before bootstrapping and use native grants and mod
     assert.match(text, /^subagent: true$/m);
     assert.match(text, /^mainAgent: false$/m);
     assert.match(text, /^commandExecutionPolicy: sandbox$/m);
-    assert.match(text, /^tools: \[view_file, grep_search, replace_file_content, run_command, invoke_subagent\]$/m);
+    assert.match(text, /^tools: \[read_file, edit_file, write_file, run_command, invoke_subagent\]$/m);
     assert.match(text, /\.\.\/docs\/harness\/antigravity\.md/);
     assert.doesNotMatch(text, /is_background:|~\/\.cursor\/plugins\/|\.cursor-plugin\/plugin\.json/);
   }

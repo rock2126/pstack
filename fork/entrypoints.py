@@ -54,7 +54,7 @@ def check_expansion(env):
                             for item in x.get('content', []) if isinstance(item, dict)]
                 loaded = next(m for m in messages if f'<name>pstack:{skill}</name>' in m)
                 installed = Path(re.search(r'<path>(.*?)</path>', loaded)[1])
-                if not installed.resolve().is_relative_to(env['HOME']) or installed.read_bytes() != source.read_bytes():
+                if not installed.resolve().is_relative_to(Path(env['HOME']).resolve()) or installed.read_bytes() != source.read_bytes():
                     raise RuntimeError(f'Wrong installed source for {skill}')
                 status = 'full body'
                 if body not in loaded:
