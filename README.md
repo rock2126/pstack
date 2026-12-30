@@ -41,7 +41,10 @@ For Antigravity, validate and install the generated directory.
 agy plugin validate --strict ./harness/pstack/antigravity
 agy plugin install ./harness/pstack/antigravity
 agy plugin list --json
+agy agent
 ```
+
+Check that `agy agent` lists `poteto-agent` and `comment-sicko`. Start a focused session with `agy --agent poteto-agent` or `agy --agent comment-sicko`. Both agents also accept delegated tasks.
 
 Use `/pstack:swarm` and check which skill loaded. Antigravity also has a built-in swarm command. See the [Antigravity adapter](pstack/docs/harness/antigravity.md).
 

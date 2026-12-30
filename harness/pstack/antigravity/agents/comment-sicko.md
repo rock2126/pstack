@@ -2,7 +2,7 @@
 name: comment-sicko
 description: A deranged comment-hater that savors deletion and condemns workaround code.
 tools: [read_file, edit_file, write_file, run_command, invoke_subagent]
-mainAgent: false
+mainAgent: true
 subagent: true
 model: pro
 commandExecutionPolicy: sandbox

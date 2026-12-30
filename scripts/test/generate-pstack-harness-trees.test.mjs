@@ -78,14 +78,15 @@ test("generates complete, relocatable Antigravity and Codex packages from the sa
   assert.ok(existsSync(join(installed, "docs/guide/README.md")));
 });
 
-test("agents load the adapter before bootstrapping and use native grants and model tiers", (t) => {
+test("Antigravity agents support direct selection and delegation with sandboxed tools", (t) => {
   const dir = fixture(t);
   pass(run(dir));
   for (const [name, model] of [["poteto-agent", "pro"], ["comment-sicko", "pro"]]) {
     const text = read(dir, `${tree}/agents/${name}.md`);
     assert.match(text, new RegExp(`^model: ${model}$`, "m"));
-    assert.match(text, /^subagent: true$/m);
-    assert.match(text, /^mainAgent: false$/m);
+    const header = text.split("---", 2)[1];
+    assert.match(header, /^mainAgent: true$/m, name);
+    assert.match(header, /^subagent: true$/m, name);
     assert.match(text, /^commandExecutionPolicy: sandbox$/m);
     assert.match(text, /^tools: \[read_file, edit_file, write_file, run_command, invoke_subagent\]$/m);
     assert.match(text, /\.\.\/docs\/harness\/antigravity\.md/);

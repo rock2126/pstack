@@ -98,8 +98,9 @@ for book in books:
 for name in agents:
     agent = tomllib.loads(((output / 'codex') / f'agents/{name}.toml').read_text())
     assert agent['name'] == name and agent['description'] and agent['developer_instructions']
-    assert 'subagent: true' in ((output / 'antigravity') / f'agents/{name}.md').read_text()
-    row('Agent ' + name, 'TOML or brief', 'subagent')
+    header = (output / 'antigravity' / f'agents/{name}.md').read_text().split('---', 2)[1].splitlines()
+    assert 'mainAgent: true' in header and 'subagent: true' in header, name
+    row('Agent ' + name, 'TOML or brief', 'main agent and subagent')
 row('Plugin hooks', *(['none'] * len(hosts)))
 row('Delegation', 'spawn_agent if exposed', 'invoke_subagent if exposed')
 row('Model choice', 'host model or inherit', 'tier or inherit')
